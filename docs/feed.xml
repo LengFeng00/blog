@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0"><channel><title>冷风手记</title><link>https://lengfeng00.github.io/blog/</link><description>记录生物信息学、编程实践与生活中的小事。</description><language>zh-CN</language>
-<item><title>一份清晰的样本表，从哪里开始？</title><link>https://lengfeng00.github.io/blog/post-sample-sheet.html</link><guid isPermaLink="false">lengfeng-blog-sample-sheet</guid><description>从两株水稻说起，理清样本编号、分组和文件名之间的关系。</description><pubDate>Wed, 16 Dec 2026 16:00:00 GMT</pubDate></item>
-<item><title>用 Python 预览文件改名计划</title><link>https://lengfeng00.github.io/blog/post-pathlib.html</link><guid isPermaLink="false">lengfeng-blog-pathlib</guid><description>用 pathlib 列出改名前后的文件路径，把重名和覆盖问题留在预览阶段。</description><pubDate>Wed, 16 Dec 2026 16:00:00 GMT</pubDate></item>
-<item><title>写在开篇，给日常留一点空白</title><link>https://lengfeng00.github.io/blog/post-first-post.html</link><guid isPermaLink="false">lengfeng-blog-first-post</guid><description>有些问题值得写成长文，有些片刻只需要记下一句话。</description><pubDate>Wed, 16 Dec 2026 16:00:00 GMT</pubDate></item>
+<rss version="2.0"><channel><title>冷风手记</title><link>https://kanbllab.cn/</link><description>记录生物信息学、编程实践与生活中的小事。</description><language>zh-CN</language>
+<item><title>一份清晰的样本表，从哪里开始？</title><link>https://kanbllab.cn/post-sample-sheet.html</link><guid isPermaLink="false">lengfeng-blog-sample-sheet</guid><description>从两株水稻说起，理清样本编号、分组和文件名之间的关系。</description><pubDate>Wed, 16 Dec 2026 16:00:00 GMT</pubDate></item>
+<item><title>用 Python 预览文件改名计划</title><link>https://kanbllab.cn/post-pathlib.html</link><guid isPermaLink="false">lengfeng-blog-pathlib</guid><description>用 pathlib 列出改名前后的文件路径，把重名和覆盖问题留在预览阶段。</description><pubDate>Wed, 16 Dec 2026 16:00:00 GMT</pubDate></item>
+<item><title>写在开篇，给日常留一点空白</title><link>https://kanbllab.cn/post-first-post.html</link><guid isPermaLink="false">lengfeng-blog-first-post</guid><description>有些问题值得写成长文，有些片刻只需要记下一句话。</description><pubDate>Wed, 16 Dec 2026 16:00:00 GMT</pubDate></item>
 </channel></rss>
