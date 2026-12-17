@@ -1,14 +1,27 @@
 # 冷风手记
 
-个人博客。首页、文章、归档、标签和 RSS 都是静态文件，搜索在访客的浏览器中完成。GitHub Pages 从 main 分支的 docs 目录发布。
+[首页](https://kanbllab.cn/) · [关于我](https://kanbllab.cn/about.html) · [写作后台](https://kanbllab.cn/admin/)
 
-## 发布文章
+## 日常写作
 
-1. 使用 Node.js 22.13 或更高版本，在仓库根目录运行 `npm install`。
-2. 在 posts 下复制一篇文章，使用小写英文字母、数字和连字符命名，例如 `notes-01.md`。第一行是 JSON 元数据，留一个空行后写 Markdown 正文。日期格式为 YYYY-MM-DD。
-3. 封面使用 docs/assets 目录下的 WebP 文件。第一行的 image 只填文件名，不含后缀。已有 rice、desk 和 train 可选。
-4. 运行 `npm run build` 后打开 docs/index.html 检查。提交文章、生成的 docs 文件和新封面，推送到 main 后等待 Pages 更新。
+在 Windows 双击 Start-Blog.cmd，浏览器会打开本机写作后台。使用时保留命令窗口，用完后关掉窗口即可。需要 Node.js 22.13 或更高版本、GitHub CLI 和有本仓库写权限的 GitHub 登录。首次使用会自动安装尚未安装的依赖。
 
-这是公开仓库，posts 中的所有 Markdown 都会发布。草稿请保存在仓库外。移除文章或更名时，也要移除 docs 下相应的旧 post-*.html 并重新构建。正文支持原始 HTML，只使用受信任的内容。
+1. 点「写文章」或「编辑」。填写标题、分类、标签和日期，系统会生成文章地址。日期仅用于展示和排序，点击发布就会提交，不提供定时发布。
+2. 写 Markdown，或点「导入 MD」选择已有文件。用「上传封面」更换封面，正文图片可粘贴、拖入或点插图按钮添加。支持 PNG、JPEG、WebP，每张原图不超过 20 MB。图片会缩放并转 WebP，图中有小字时请核对清晰度。导入外部 Markdown 后请重新插入本地图片。
+3. 草稿自动保存在当前浏览器的 IndexedDB。本机版和网页版的草稿箱相互独立。清理浏览器数据前请先「导出」。有新图片时导出的是包含图片的 JSON 草稿包，使用导入按钮恢复。无新图片时文章导出为 Markdown，个人介绍导出为 JSON。
+4. 点击「发布」核对公开内容，然后确认。系统会把正文、引用的新图片、页面、搜索和订阅源提交到 GitHub。等 [Pages 部署](https://github.com/LengFeng00/blog/actions)完成后刷新博客。多端编辑时先按列表上的同步按钮。发生版本冲突时先导出，移除本机旧草稿，重新打开最新版本并手动合并。
+5. 在「个人介绍」更新公开署名、首页简介和介绍正文。站名固定为冷风手记。
 
-站名、首页简介和导航在 build.cjs 中。独立域名生效时，docs/CNAME 应只包含完整主机名，构建脚本会据此生成 RSS 链接。插画由 AI 生成，首批内容为建站时撰写的示例文章。
+## 登录和公开范围
+
+本机服务仅监听 127.0.0.1:38721，使用本机 GitHub CLI。网页版编辑界面公开，写入需要授权。在线发布时在 GitHub 创建细粒度令牌，只选 LengFeng00/blog，授予 Contents 读写权限并设置较短有效期。仅在自己的 HTTPS 后台发布确认框输入。令牌不会保存在草稿中。不要在不可信的电脑上输入令牌。
+
+这是公开仓库。发布的所有文件和历史提交均可见，请勿上传凭据、私人资料或未公开的研究数据。删除本机草稿不影响线上文章。编辑器不提供删除线上历史的功能。
+
+## 维护
+
+后台直接提交到 GitHub，启动本机后台时会读取远端内容。若要手动修改本地仓库，先确保工作区干净并执行 `git pull --ff-only`。通过 `npm ci` 安装锁定依赖，运行 `npm run build` 生成 docs 内容并打包后台，运行 `node --test` 检查发布逻辑。提交时同时包含源文件与构建结果。GitHub Pages 从 main 的 docs 目录发布。
+
+- posts 目录中的 Markdown 首行为 JSON 元数据。profile.json 保存个人介绍，docs/assets 保存 WebP 插画。Markdown 不执行原始 HTML。
+- studio/generate.cjs 为本地构建与编辑器共用的页面生成器。studio/publish.cjs 将变更放入一次提交，禁止强制覆盖。studio/local.cjs 负责本机授权，studio/editor.js 负责界面。
+- docs/admin/library.json 仅包含已发布内容，不要手动编辑。网站域名为 kanbllab.cn。首页与初始封面为 AI 插画。

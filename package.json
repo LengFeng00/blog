@@ -1,7 +1,14 @@
 {
   "name": "lengfeng-blog",
   "private": true,
-  "scripts": { "build": "node build.cjs" },
-  "engines": { "node": ">=22.13" },
-  "devDependencies": { "marked": "17.0.5" }
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "esbuild": "0.28.2",
+    "markdown-it": "15.1.0"
+  }
 }
