@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用 Python 预览文件改名计划 · 冷风手记</title>
+<meta name="description" content="用 pathlib 列出改名前后的文件路径，把重名和覆盖问题留在预览阶段。"><link rel="icon" href="assets/wind.svg">
+<link rel="alternate" href="feed.xml" type="application/rss+xml" title="冷风手记">
+<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<link rel="stylesheet" href="assets/style.css"><script defer src="assets/search.js"></script><script defer src="assets/site.js"></script></head>
+<body><header><div class="wrap bar">
+<a class="brand" href="index.html"><img width="38" height="35" src="assets/wind.svg" alt="">冷风手记</a>
+<nav id="nav" aria-label="主导航"><a href="index.html" >首页</a><a href="archive.html" >归档</a><a href="tags.html" >标签</a><a href="about.html" >关于</a></nav>
+<div class="tools"><button id="find" aria-label="搜索文章" title="搜索文章 (/)"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></button><button id="theme" aria-label="切换深浅主题"><svg aria-hidden="true" class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14A9.2 9.2 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg><svg aria-hidden="true" class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button><button id="menu" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><svg aria-hidden="true" class="icon menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></div>
+</div></header>
+<main class="reading"><a class="return" href="index.html"><svg aria-hidden="true" class="icon back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>返回首页</a><article><h1>用 Python 预览文件改名计划</h1><div class="meta"><span class="cat c1">编程实践</span><time datetime="2026-12-17"><svg aria-hidden="true" class="icon calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3M7 3v4m10-4v4M3 10h18"/></svg>2026-12-17</time></div><img class="cover" alt="" width="900" height="450" src="assets/desk.webp"><div class="prose"><p>手头有一批文件，名字里有空格，想统一替换成下划线。这件事听起来很简单，直到同一个目录里同时出现了 <code>leaf 01.txt</code> 和 <code>leaf_01.txt</code>。</p>
+<h2>先列出计划</h2>
+<p>下面这段 Python 只读取当前目录，列出需要调整的普通文件。它会跳过子目录和符号链接，不会写入磁盘。</p>
+<pre><code class="language-python">from pathlib import Path
+
+folder = Path(&quot;.&quot;)
+targets = set()
+for src in sorted(folder.iterdir()):
+    if src.is_symlink() or not src.is_file() or &quot; &quot; not in src.name:
+        continue
+    dst = src.with_name(src.name.replace(&quot; &quot;, &quot;_&quot;))
+    conflict = dst.exists() or dst.is_symlink() or dst in targets
+    status = &quot;冲突&quot; if conflict else &quot;待确认&quot;
+    print(f&quot;[{status}] {src.name!r} -&gt; {dst.name!r}&quot;)
+    targets.add(dst)
+</code></pre>
+<h2>两种容易漏掉的冲突</h2>
+<p>第一种是目标已经存在。开头那两个文件就属于这种情况。第二种更隐蔽，<code>a_ b.txt</code> 和 <code>a _b.txt</code> 都会变成 <code>a__b.txt</code>。即使目录里原本没有这个名字，两个文件也会撞在一起。例子中的集合就用来记住前面出现过的目标。</p>
+<h2>留下可核对的清单</h2>
+<p>建议把预览输出保存在待处理目录之外，先看所有标为“冲突”的行，再抽查几行“待确认”。如果还有表格或脚本引用旧文件名，也把它们记在旁边。预览只能反映当时的目录状态，实际改名前还需要重新检查。</p>
+<p>延伸阅读可参见 <a href="https://docs.python.org/zh-cn/3/library/pathlib.html">Python 官方 pathlib 文档</a>。</p>
+</div><div class="chips"><a href="tags.html#Python"># Python</a><a href="tags.html#%E6%96%87%E4%BB%B6%E7%AE%A1%E7%90%86"># 文件管理</a></div></article></main>
+<footer class="wrap"><span>© 2026 冷风手记</span><a href="feed.xml"><svg aria-hidden="true" class="icon rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>RSS 订阅</a></footer>
+<dialog aria-label="搜索文章"><form method="dialog"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg><input type="search" autofocus placeholder="搜索文章、标签或正文…" aria-label="关键词"><button aria-label="关闭"><svg aria-hidden="true" class="icon close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><div id="results" aria-live="polite"></div></dialog>
+</body></html>

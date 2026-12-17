@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>一份清晰的样本表，从哪里开始？ · 冷风手记</title>
+<meta name="description" content="从两株水稻说起，理清样本编号、分组和文件名之间的关系。"><link rel="icon" href="assets/wind.svg">
+<link rel="alternate" href="feed.xml" type="application/rss+xml" title="冷风手记">
+<script>try{if(localStorage.theme==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<link rel="stylesheet" href="assets/style.css"><script defer src="assets/search.js"></script><script defer src="assets/site.js"></script></head>
+<body><header><div class="wrap bar">
+<a class="brand" href="index.html"><img width="38" height="35" src="assets/wind.svg" alt="">冷风手记</a>
+<nav id="nav" aria-label="主导航"><a href="index.html" >首页</a><a href="archive.html" >归档</a><a href="tags.html" >标签</a><a href="about.html" >关于</a></nav>
+<div class="tools"><button id="find" aria-label="搜索文章" title="搜索文章 (/)"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg></button><button id="theme" aria-label="切换深浅主题"><svg aria-hidden="true" class="icon moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 14A9.2 9.2 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/></svg><svg aria-hidden="true" class="icon sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg></button><button id="menu" aria-controls="nav" aria-expanded="false" aria-label="导航菜单"><svg aria-hidden="true" class="icon menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button></div>
+</div></header>
+<main class="reading"><a class="return" href="index.html"><svg aria-hidden="true" class="icon back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m6-6-6 6 6 6"/></svg>返回首页</a><article><h1>一份清晰的样本表，从哪里开始？</h1><div class="meta"><span class="cat c0">生信笔记</span><time datetime="2026-12-17"><svg aria-hidden="true" class="icon calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3M7 3v4m10-4v4M3 10h18"/></svg>2026-12-17</time></div><img class="cover" alt="" width="900" height="450" src="assets/rice.webp"><div class="prose"><p>假设桌上有两管水稻叶片，标签上都写着“对照”。等到数据回来，文件名里也只有一个 control。光看这几个字，能把文件对应回那两管叶片吗？</p>
+<h2>把身份和分组分开</h2>
+<p>给两管叶片分配不同的编号，比如 R001、R002。把“对照”放在分组列，组织名称另占一列。示例中的编号和文件名都是虚构的。</p>
+<table>
+<thead>
+<tr>
+<th>sample_id</th>
+<th>group</th>
+<th>tissue</th>
+<th>file</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R001</td>
+<td>control</td>
+<td>leaf</td>
+<td>R001.tsv</td>
+</tr>
+<tr>
+<td>R002</td>
+<td>control</td>
+<td>leaf</td>
+<td>R002.tsv</td>
+</tr>
+</tbody></table>
+<p>这样即使后来要把 control 改写成 CK，样本编号也能保持不变。文件名里可以带编号，让人一眼看出对应关系。</p>
+<h2>先说清楚一行代表什么</h2>
+<p>上表里一行对应一份样本。如果同一份样本后来又收到三个文件，继续往表里加 file2、file3 还是有点别扭。这时可以单独建一张文件表，每行记录一个文件，用 sample_id 关联两张表。</p>
+<p>这也解释了为什么检查重复值要先看表的用途。在样本表里，R001 出现两次值得核对。在文件表里，它出现两次可能完全合理。</p>
+<h2>交给另一个人之前</h2>
+<p>随手挑一行，试着只靠表格和说明找到原始文件。再从文件夹里任选一个文件，反过来查它属于哪个样本。两个方向都走得通，再检查有没有遗漏的文件、重复的编号或空白的分组。</p>
+<p>最后把每一列的含义写进同目录的 README。下次打开时，最受用的那个人可能就是自己。</p>
+</div><div class="chips"><a href="tags.html#%E6%A0%B7%E6%9C%AC%E7%AE%A1%E7%90%86"># 样本管理</a><a href="tags.html#%E6%95%B0%E6%8D%AE%E6%95%B4%E7%90%86"># 数据整理</a></div></article></main>
+<footer class="wrap"><span>© 2026 冷风手记</span><a href="feed.xml"><svg aria-hidden="true" class="icon rss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4a16 16 0 0 1 16 16M4 11a9 9 0 0 1 9 9M6 19a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>RSS 订阅</a></footer>
+<dialog aria-label="搜索文章"><form method="dialog"><svg aria-hidden="true" class="icon search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 21l-5-5M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0Z"/></svg><input type="search" autofocus placeholder="搜索文章、标签或正文…" aria-label="关键词"><button aria-label="关闭"><svg aria-hidden="true" class="icon close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M6 18 18 6"/></svg></button></form><div id="results" aria-live="polite"></div></dialog>
+</body></html>
