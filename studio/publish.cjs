@@ -1,4 +1,4 @@
-const {generate,parse}=require('./generate.cjs')
+const {generate,parse,inspectBody}=require('./generate.cjs')
 const slugOK = /^[a-z0-9-]{1,90}$/
 const fileOK = /^posts\/[a-z0-9-]{1,90}\.md$/
 const enc=new TextEncoder()
@@ -18,18 +18,26 @@ function validate(key,source){
   const entry=profile?JSON.parse(source):parse(source)
   function field(k,n) {need(typeof entry[k]==='string' && entry[k].trim() && entry[k].length<=n,'请检查或补全 '+k)}
   field('body',500000)
-  if(profile){field('name',24);field('intro',100);return}
+  const assets=[]
+  for(const src of inspectBody(entry.body).images){
+    if(/^assets\/[a-z0-9-]+\.webp$/.test(src)){assets.push('docs/'+src);continue}
+    let url
+    try{if(/^https:\/\//i.test(src))url=new URL(src)}catch{}
+    need(url&&!url.username&&!url.password,'图片请使用公开的 HTTPS 图床链接。本地文件请用插图按钮上传。')
+  }
+  if(profile){field('name',24);field('intro',100);return assets}
   field('title',150);field('category',24);field('summary',300)
   need(slugOK.test(entry.image),'封面名称无效。')
   need(Array.isArray(entry.tags)&&entry.tags.every(t=>typeof t==='string'&&t.length<=40),'标签无效或过长。')
   need(/^\d{4}-\d{2}-\d{2}$/.test(entry.date)&&Number.isFinite(Date.parse(entry.date))&&new Date(entry.date).toISOString().startsWith(entry.date),'请检查日期。')
+  return assets
 }
 async function loadSources(api){
   const result=await api('/contents/docs/admin/library.json?ref=main','GET',null,true)
   return typeof result==='string'?JSON.parse(result):result
 }
 async function publish(api,{key,source,previous,images={}}){
-  validate(key,source)
+  const assets=validate(key,source)
   const head=(await api('/git/ref/heads/main')).object.sha
   const [{tree,truncated,sha:base_tree},sources]=await Promise.all([
     api('/git/trees/'+head+'?recursive=1'),
@@ -63,9 +71,7 @@ async function publish(api,{key,source,previous,images={}}){
   }
   const allPaths=new Set([...index.keys(),...changes.map(f=>f.path)])
   if(key!=='profile.json')need(allPaths.has('docs/assets/'+parse(source).image+'.webp'),'封面不存在，请重新上传。')
-  for(const match of source.matchAll(/assets\/(img-[a-f0-9-]+\.webp)/g)){
-    need(allPaths.has('docs/assets/'+match[1]),'找不到正文图片，请重新插入。')
-  }
+  for(const path of assets)need(allPaths.has(path),'找不到本地图片 '+path.slice(5)+'，请重新插入。')
   const updated=await api('/git/trees','POST',{base_tree,tree:changes})
   const message=key==='profile.json'?'更新个人介绍':(previous?'更新文章 · ':'发布文章 · ')+parse(source).title
   const commit=await api('/git/commits','POST',{message,tree:updated.sha,parents:[head]})

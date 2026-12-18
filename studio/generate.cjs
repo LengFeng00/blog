@@ -1,5 +1,43 @@
 const markdown = require('markdown-it')({html:false})
+// Some exports escape the opening parenthesis and the scheme separator.
+// Only repair real inline images; code spans, fenced examples and source stay intact.
+markdown.inline.ruler.before('image','escaped-https-image',(state,silent)=>{
+  const start=state.pos
+  if(!state.src.startsWith('![',start))return false
+  const end=state.md.helpers.parseLinkLabel(state,start+1,false)
+  if(end<0||!state.src.startsWith('\\(',end+1))return false
+  const dest=state.src.slice(end+3,state.posMax).match(/^(https\\?:\/\/(?:[^\s()\\]|\([^()\s]*\))+(?:[ \t]+"[^"\n]*")?)\\?\)/i)
+  if(!dest)return false
+  const tokens=[]
+  state.md.inline.parse(state.src.slice(start,end+1)+'('+dest[1]+')',state.md,state.env,tokens)
+  if(tokens.length!==1||tokens[0].type!=='image')return false
+  if(!silent){
+    const token=state.push('image','img',0)
+    Object.assign(token,tokens[0],{level:token.level})
+  }
+  state.pos=end+3+dest[0].length
+  return true
+})
+const imageRenderer=markdown.renderer.rules.image
+markdown.renderer.rules.image=(tokens,i,options,env,self)=>{
+  if(/^https:\/\//i.test(tokens[i].attrGet('src')))tokens[i].attrSet('referrerpolicy','no-referrer')
+  return imageRenderer(tokens,i,options,env,self)
+}
 const render = text => markdown.render(text)
+function inspectBody(text){
+  const images=new Set(),lines=[]
+  for(const block of markdown.parse(text,{})){
+    if(block.type!=='inline')continue
+    let line=''
+    for(const token of block.children){
+      if(token.type==='image')images.add(token.attrGet('src'))
+      else if(token.type==='text'||token.type==='code_inline')line+=token.content
+      else if(token.type.endsWith('break'))line+=' '
+    }
+    if(line.trim())lines.push(line)
+  }
+  return {images,excerpt:lines.join(' ').replace(/\s+/g,' ').trim().slice(0,90)}
+}
 function parse(source){
   const [head,...lines]=source.replaceAll('\r','').split('\n')
   return {...JSON.parse(head),body:lines.join('\n').replace(/^\n/,'')}
@@ -78,4 +116,4 @@ ${entries.map(p=>`<item><title>${esc(p.title)}</title><link>${base+p.href}</link
 write('admin/library.json',JSON.stringify(Object.fromEntries(Object.entries(sources).sort(([a],[b])=>a<b?-1:a>b?1:0)))+'\n')
 return out
 }
-module.exports={render,parse,generate}
+module.exports={render,parse,generate,inspectBody}

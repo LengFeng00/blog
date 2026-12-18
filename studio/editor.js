@@ -1,4 +1,4 @@
-const {render,parse}=require('./generate.cjs')
+const {render,parse,inspectBody}=require('./generate.cjs')
 const {publish,loadSources,validate}=require('./publish.cjs')
 const $=id=>document.getElementById(id)
 const icons={
@@ -271,12 +271,13 @@ $('body').onpaste=e=>{if(e.clipboardData.files.length){e.preventDefault();addIma
 function sourceData(){
   capture()
   const clean=draft.body.trim()
-  const summary=draft.summary.trim()||clean.replace(/!\[.*?\]\(.*?\)|[#*_>]/g,'').replace(/\s+/g,' ').slice(0,90)
+  const {images:refs,excerpt}=inspectBody(clean)
+  const summary=draft.summary.trim()||excerpt||draft.title.trim()
   const tags=Array.from(new Set(draft.tags.split(/[,，、]/).map(t=>t.trim()).filter(Boolean)))
   const data={title:draft.title.trim(),date:draft.date,category:draft.category.trim(),tags,image:draft.image,summary}
   const key=draft.profile?'profile.json':'posts/'+draft.slug+'.md'
   const source=draft.profile?JSON.stringify({name:data.title,intro:draft.summary.trim(),body:clean},null,2)+'\n':JSON.stringify(data)+'\n\n'+clean+'\n'
-  const images=Object.fromEntries(Object.entries(draft.images).filter(([id])=>(!draft.profile&&id===draft.image)||clean.includes('assets/'+id+'.webp')))
+  const images=Object.fromEntries(Object.entries(draft.images).filter(([id])=>(!draft.profile&&id===draft.image)||refs.has('assets/'+id+'.webp')))
   return {key,source,previous:draft.previous,images}
 }
 $('export').onclick=()=>{
@@ -331,11 +332,6 @@ function check(data){
   if(!draft.profile&&!draft.category.trim())throw Error('请选择分类，或输入新分类。')
   if(!draft.original&&Object.hasOwn(sources,data.key))throw Error('文章地址已被使用，请换一个地址。')
   validate(data.key,data.source)
-  const missing=Array.from($('preview').querySelectorAll('img')).some(img=>{
-    const src=img.getAttribute('src')
-    return !src.startsWith('data:image/webp;')&&!/^(\.\.\/|https:\/\/kanbllab\.cn\/)assets\/[a-z0-9-]+\.webp$/.test(src)
-  })
-  if(missing)throw Error('正文含未上传的外部或本地图片，请用插图按钮重新插入。')
 }
 $('publish').onclick=async()=>{
   await save()
@@ -345,7 +341,9 @@ $('publish').onclick=async()=>{
     notice('')
     $('online').hidden=local
     $('caption').textContent=draft.profile?'更新个人介绍？':'公开发布文章？'
-    $('detail').textContent='「'+draft.title+'」及引用的图片将提交到公开仓库 LengFeng00/blog，更新 '+(draft.profile?'首页和关于我页面。':'博客、搜索、归档和 RSS。')+'请确认没有未公开的数据。'
+    $('detail').textContent='「'+draft.title+'」及新增的本地图片将提交到公开仓库 LengFeng00/blog，更新 '+(draft.profile?'首页和关于我页面。':'博客、搜索、归档和 RSS。')+'请确认没有未公开的数据。'
+    const linked=Array.from($('preview').querySelectorAll('img[referrerpolicy]'))
+    if(linked.length)$('detail').textContent+=' 检测到 '+linked.length+' 张图床图片，将保留原链接，不重复上传。请确认链接长期公开有效。'
     $('confirm').showModal()
   }catch(e){fail(e)}
 }
