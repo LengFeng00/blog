@@ -26,4 +26,6 @@
 
 - posts 目录中的 Markdown 首行为 JSON 元数据。profile.json 保存个人介绍，docs/assets 保存 WebP 插画。Markdown 不执行原始 HTML。
 - studio/generate.cjs 为本地构建与编辑器共用的页面生成器。studio/publish.cjs 将变更放入一次提交，禁止强制覆盖。studio/local.cjs 负责本机授权，studio/editor.js 负责界面。
+- 首页画册和公开项目可在 `studio/generate.cjs` 的 `slides` 和 `projects` 中调整。前台样式和交互分别在 `docs/assets/journal.css` 与 `docs/assets/journal.js`。插画头像为虚构形象。Figtree 字体许可见 `docs/assets/OFL.txt`。
+- GitHub 贡献图显示截至标注日期的 90 天或 365 天累计贡献，来自公开个人主页的日历快照。写文章不会刷新快照。需要更新时，在仓库根目录执行 `npm run refresh-activity`（需要 curl），检查输出后提交并推送 `docs/assets/calendar.js`。无须令牌或重新构建。
 - docs/admin/library.json 仅包含已发布内容，不要手动编辑。网站域名为 kanbllab.cn。首页与初始封面为 AI 插画。

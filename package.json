@@ -2,7 +2,8 @@
   "name": "lengfeng-blog",
   "private": true,
   "scripts": {
-    "build": "node build.cjs"
+    "build": "node build.cjs",
+    "refresh-activity": "node studio/calendar.cjs"
   },
   "engines": {
     "node": ">=22.13"
